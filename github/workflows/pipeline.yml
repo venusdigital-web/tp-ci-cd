@@ -1,4 +1,5 @@
 name: CI/CD
+
 on:
   push:
     branches: [dev, main]
@@ -10,11 +11,13 @@ jobs:
       tag: ${{ steps.vars.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+      
       - id: vars
         run: echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+        
       - run: |
-          docker build --build-arg APP_VERSION=${{ steps.vars.outputs.tag }} -t <IP_CI_REGISTRY>:5000/monapp:${{ steps.vars.outputs.tag }} .
-          docker push <IP_CI_REGISTRY>:5000/monapp:${{ steps.vars.outputs.tag }}
+          docker build --build-arg APP_VERSION=${{ steps.vars.outputs.tag }} -t 172.28.124.10:5000/monapp:${{ steps.vars.outputs.tag }} .
+          docker push 172.28.124.10:5000/monapp:${{ steps.vars.outputs.tag }}
 
   deploy-dev:
     needs: build
@@ -22,7 +25,7 @@ jobs:
     runs-on: self-hosted
     steps:
       - run: |
-          ssh deploy@<IP_APP_HOST> "cd /srv/monapp/dev && IMAGE_TAG=${{ needs.build.outputs.tag }} docker compose up -d"
+          ssh deploy@172.28.124.11 "cd /srv/monapp/dev && IMAGE_TAG=${{ needs.build.outputs.tag }} docker compose up -d"
 
   deploy-staging:
     needs: build
@@ -30,4 +33,4 @@ jobs:
     runs-on: self-hosted
     steps:
       - run: |
-          ssh deploy@<IP_APP_HOST> "cd /srv/monapp/staging && IMAGE_TAG=${{ needs.build.outputs.tag }} docker compose up -d"
+          ssh deploy@172.28.124.11 "cd /srv/monapp/staging && IMAGE_TAG=${{ needs.build.outputs.tag }} docker compose up -d"
