@@ -3,7 +3,7 @@ namespace MonApp
     internal class Program
     {
         // Le texte à modifier à l'étape 9 du TP.
-        private const string MessageAccueil = "Bonjour depuis le pipeline CI/CD !";
+        private const string MessageAccueil = "Je vois enfin le bout de ce TP ! Youhou !";
 
         private static void Main(string[] args)
         {
